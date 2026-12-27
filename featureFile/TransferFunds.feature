@@ -27,9 +27,9 @@ Feature: Transfer Funds
     Then an error message should be displayed for the invalid transfer amount
 
   @regression @NewTC3 @negative
-  Scenario: Validate fund transfer fails with zero amount
+  Scenario: Validate fund transfer fails with non-numeric amount
     When the user navigates to Transfer Funds
-    And enters transfer amount "0"
+    And enters transfer amount "abc"
     And selects a source account
     And selects a destination account
     And clicks the Transfer button

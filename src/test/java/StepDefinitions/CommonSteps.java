@@ -31,13 +31,12 @@ public class CommonSteps {
 
         driver.get(p.getProperty("appURL"));
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        driver.manage().window().maximize();
 
         // Read credentials from Excel row 1
         List<HashMap<String, String>> datamap;
         try {
             datamap = DataReader.readData(
-                    System.getProperty("user.dir") + "\\testdata\\Parabank_Testdata.xlsx", "LoginCreds");
+                    java.nio.file.Paths.get(System.getProperty("user.dir"), "testdata", "Parabank_Testdata.xlsx").toString(), "LoginCreds");
         } catch (Exception e) {
             throw new RuntimeException("Failed to read test data from Excel: " + e.getMessage(), e);
         }

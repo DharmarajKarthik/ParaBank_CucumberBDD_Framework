@@ -5,10 +5,11 @@ import PageObjects.ContactInfoPage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.junit.Assert;
+import org.testng.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import utilitity.UiHelper;
 
 import java.io.IOException;
 import java.util.List;
@@ -42,15 +43,14 @@ public class ContactInfoSteps {
     @Then("the profile message {string} should be displayed")
     public void the_profile_updated_message_should_be_displayed(String expectedMessage) {
         if ("Profile Updated".equals(expectedMessage)) {
-            Assert.assertTrue("Profile Updated message not displayed",
-                    contactInfoPage.isProfileUpdatedDisplayed());
+            Assert.assertTrue(contactInfoPage.isProfileUpdatedDisplayed(), "Profile Updated message not displayed");
         }
     }
 
     @And("the success message {string} should be shown")
     public void the_success_message_should_be_shown(String expectedText) {
-        Assert.assertTrue("Expected success message text not found: " + expectedText,
-                contactInfoPage.isSuccessMessageDisplayed());
+        Assert.assertTrue(contactInfoPage.isSuccessMessageDisplayed(),
+                "Expected success message text not found: " + expectedText);
     }
 
     @And("clears all contact info fields")
@@ -60,8 +60,7 @@ public class ContactInfoSteps {
 
     @Then("the field validation errors should be displayed for contact info")
     public void the_field_validation_errors_should_be_displayed_for_contact_info() {
-        List<WebElement> errors = driver.findElements(
-                By.xpath("//span[@class='error'] | //span[contains(@id,'errors')]"));
-        Assert.assertFalse("Expected field validation errors but none were found", errors.isEmpty());
+        List<WebElement> errors = UiHelper.waitForVisibleErrors(driver, 10);
+        Assert.assertFalse(errors.isEmpty(), "Expected visible field validation errors but none were found");
     }
 }

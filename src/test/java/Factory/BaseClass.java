@@ -4,8 +4,11 @@ import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.Platform;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.remote.DesiredCapabilities;
 import org.openqa.selenium.remote.RemoteWebDriver;
 
@@ -24,11 +27,12 @@ public class BaseClass {
     public static WebDriver initializeDriver() throws IOException {
 
         p = getProperties();
-        String executionEnv = p.getProperty("execution_env");
-        String browser = p.getProperty("browser").toLowerCase();
-        String os = p.getProperty("os").toLowerCase();
-        if(executionEnv.equalsIgnoreCase("remote"))
-        {
+        String executionEnv = getConfig("execution_env", "local");
+        String browser = getConfig("browser", "chrome").toLowerCase();
+        String os = getConfig("os", "windows").toLowerCase();
+        boolean headless = Boolean.parseBoolean(getConfig("headless", "false"));
+
+        if (executionEnv.equalsIgnoreCase("remote")) {
             DesiredCapabilities capabilities = new DesiredCapabilities();
 
             //os
@@ -43,8 +47,7 @@ public class BaseClass {
                     capabilities.setPlatform(Platform.LINUX);
                     break;
                 default:
-                    System.out.println("No matching OS");
-                    return null;
+                    throw new IllegalArgumentException("Unsupported os in config: '" + os + "' (use windows, mac or linux)");
             }
 
             //browser
@@ -59,31 +62,44 @@ public class BaseClass {
                     capabilities.setBrowserName("firefox");
                     break;
                 default:
-                    System.out.println("No matching browser");
-                    return null;
+                    throw new IllegalArgumentException("Unsupported browser in config: '" + browser + "' (use chrome, edge or firefox)");
             }
 
-            String gridUrl = p.getProperty("grid.url", "http://localhost:4444/wd/hub");
+            String gridUrl = getConfig("grid.url", "http://localhost:4444/wd/hub");
             driver = new RemoteWebDriver(new URL(gridUrl), capabilities);
 
-        }
-        else if(executionEnv.equalsIgnoreCase("local"))
-        {
-            switch(browser.toLowerCase())
-            {
+        } else if (executionEnv.equalsIgnoreCase("local")) {
+            switch (browser) {
                 case "chrome":
-                    driver=new ChromeDriver();
+                    ChromeOptions chromeOptions = new ChromeOptions();
+                    if (headless) {
+                        chromeOptions.addArguments("--headless=new", "--window-size=1920,1080");
+                    } else {
+                        chromeOptions.addArguments("--start-maximized");
+                    }
+                    driver = new ChromeDriver(chromeOptions);
                     break;
                 case "edge":
-                    driver=new EdgeDriver();
+                    EdgeOptions edgeOptions = new EdgeOptions();
+                    if (headless) {
+                        edgeOptions.addArguments("--headless=new", "--window-size=1920,1080");
+                    } else {
+                        edgeOptions.addArguments("--start-maximized");
+                    }
+                    driver = new EdgeDriver(edgeOptions);
                     break;
                 case "firefox":
-                    driver=new FirefoxDriver();
+                    FirefoxOptions firefoxOptions = new FirefoxOptions();
+                    if (headless) {
+                        firefoxOptions.addArguments("-headless");
+                    }
+                    driver = new FirefoxDriver(firefoxOptions);
                     break;
                 default:
-                    System.out.println("No matching browser");
-                    driver=null;
+                    throw new IllegalArgumentException("Unsupported browser in config: '" + browser + "' (use chrome, edge or firefox)");
             }
+        } else {
+            throw new IllegalArgumentException("Unsupported execution_env in config: '" + executionEnv + "' (use local or remote)");
         }
         driver.manage().deleteAllCookies();
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
@@ -93,6 +109,18 @@ public class BaseClass {
 
     }
 
+    /**
+     * Quits the browser (if one is running) and clears the shared reference so the next scenario starts clean.
+     */
+    public static void quitDriver() {
+        if (driver != null) {
+            try {
+                driver.quit();
+            } finally {
+                driver = null;
+            }
+        }
+    }
 
     public static WebDriver getDriver() throws IOException {
         return driver;
@@ -102,10 +130,24 @@ public class BaseClass {
         String configPath = System.getProperty("user.dir")
                 + File.separator + "src" + File.separator + "test"
                 + File.separator + "resources" + File.separator + "config.properties";
-        FileReader file = new FileReader(new File(configPath));
-        p = new Properties();
-        p.load(file);
+        Properties props = new Properties();
+        try (FileReader file = new FileReader(new File(configPath))) {
+            props.load(file);
+        }
+        p = props;
         return p;
+    }
+
+    /**
+     * Reads a config value. A JVM system property of the same name (e.g. -Dbrowser=firefox -Dheadless=true)
+     * overrides config.properties, which makes CI runs configurable without editing files.
+     */
+    private static String getConfig(String key, String defaultValue) {
+        String value = System.getProperty(key);
+        if (value == null || value.isBlank()) {
+            value = p.getProperty(key, defaultValue);
+        }
+        return value.trim();
     }
 
     public static Logger getLogger() throws IOException {

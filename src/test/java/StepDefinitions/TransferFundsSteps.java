@@ -5,14 +5,12 @@ import PageObjects.TransferFundsPage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.junit.Assert;
+import org.testng.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import utilitity.UiHelper;
 
 import java.io.IOException;
-import java.time.Duration;
 import java.util.Properties;
 
 public class TransferFundsSteps {
@@ -52,36 +50,27 @@ public class TransferFundsSteps {
     @Then("the transfer message {string} should be displayed")
     public void the_transfer_message_should_be_displayed(String expectedMessage) {
         if ("Transfer Complete!".equals(expectedMessage)) {
-            Assert.assertTrue("Transfer Complete! message not displayed",
-                    transferFundsPage.isTransferCompleteDisplayed());
+            Assert.assertTrue(transferFundsPage.isTransferCompleteDisplayed(), "Transfer Complete! message not displayed");
         }
     }
 
     @And("the transfer details message should be displayed")
     public void the_transfer_details_message_should_be_displayed() {
-        Assert.assertTrue("Transfer details message not displayed",
-                transferFundsPage.isTransferDetailsMessageDisplayed());
+        Assert.assertTrue(transferFundsPage.isTransferDetailsMessageDisplayed(), "Transfer details message not displayed");
     }
 
     @And("the See Account Activity link should be displayed")
     public void the_see_account_activity_link_should_be_displayed() {
-        Assert.assertTrue("See Account Activity link not displayed",
-                transferFundsPage.isSeeAccountActivityLinkDisplayed());
+        Assert.assertTrue(transferFundsPage.isSeeAccountActivityLinkDisplayed(), "See Account Activity link not displayed");
     }
 
     @Then("an error message should be displayed for the invalid transfer amount")
     public void an_error_message_should_be_displayed_for_the_invalid_transfer_amount() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        // ParaBank shows an error span or stays on the same page without Transfer Complete
-        boolean errorPresent = false;
-        try {
-            wait.until(ExpectedConditions.presenceOfElementLocated(
-                    By.xpath("//span[@id='amount.errors'] | //p[@class='error'] | //b[contains(text(),'Please enter')]")));
-            errorPresent = true;
-        } catch (Exception ignored) {
-            // Also verify the Transfer Complete header is NOT shown
-            errorPresent = driver.findElements(By.xpath("//h1[normalize-space()='Transfer Complete!']")).isEmpty();
-        }
-        Assert.assertTrue("Expected an error for invalid transfer amount", errorPresent);
+        // The error must actually be visible (hidden placeholders exist in the DOM all the time)
+        Assert.assertFalse(UiHelper.waitForVisibleErrors(driver, 10).isEmpty(),
+                "Expected a visible error for invalid transfer amount");
+        Assert.assertTrue(driver.findElements(By.xpath("//h1[normalize-space()='Transfer Complete!']")).stream()
+                        .noneMatch(e -> e.isDisplayed()),
+                "Transfer Complete! must not be shown for an invalid amount");
     }
 }

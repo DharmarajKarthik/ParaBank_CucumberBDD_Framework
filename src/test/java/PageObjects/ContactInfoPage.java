@@ -57,10 +57,17 @@ public class ContactInfoPage extends DriverBasePage {
         updateContactInfoLink.click();
     }
 
-    public void updateContactDetails(String firstNameVal, String lastNameVal, String addressVal,
-                                      String cityVal, String stateVal, String zipVal, String phoneVal) {
+    // The profile form is filled in by an AJAX call after the page loads. Editing before that call finishes
+    // races with it and appends to (or loses) the value, so wait until the existing profile is on screen.
+    private void waitForProfileLoaded() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         wait.until(ExpectedConditions.visibilityOf(firstName));
+        wait.until(d -> !firstName.getAttribute("value").isBlank());
+    }
+
+    public void updateContactDetails(String firstNameVal, String lastNameVal, String addressVal,
+                                      String cityVal, String stateVal, String zipVal, String phoneVal) {
+        waitForProfileLoaded();
         clearAndType(firstName, firstNameVal);
         clearAndType(lastName, lastNameVal);
         clearAndType(address, addressVal);
@@ -71,8 +78,7 @@ public class ContactInfoPage extends DriverBasePage {
     }
 
     public void clearAllContactDetails() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-        wait.until(ExpectedConditions.visibilityOf(firstName));
+        waitForProfileLoaded();
         firstName.clear();
         lastName.clear();
         address.clear();

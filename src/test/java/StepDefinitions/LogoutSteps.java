@@ -4,7 +4,7 @@ import Factory.BaseClass;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.junit.Assert;
+import org.testng.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -39,18 +39,15 @@ public class LogoutSteps {
                 ExpectedConditions.urlContains("index.htm"),
                 ExpectedConditions.urlContains("login.htm")
         ));
-        Assert.assertTrue("Login form (username field) should be visible after logout",
-                new WebDriverWait(driver, Duration.ofSeconds(5))
+        Assert.assertTrue(new WebDriverWait(driver, Duration.ofSeconds(5))
                         .until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@name='username']")))
-                        .isDisplayed());
+                        .isDisplayed(), "Login form (username field) should be visible after logout");
     }
 
     @And("the login form should be visible")
     public void the_login_form_should_be_visible() {
-        Assert.assertTrue("Password field should be visible on login page",
-                driver.findElement(By.xpath("//input[@name='password']")).isDisplayed());
-        Assert.assertTrue("Log In button should be visible on login page",
-                driver.findElement(By.xpath("//input[@value='Log In']")).isDisplayed());
+        Assert.assertTrue(driver.findElement(By.xpath("//input[@name='password']")).isDisplayed(), "Password field should be visible on login page");
+        Assert.assertTrue(driver.findElement(By.xpath("//input[@value='Log In']")).isDisplayed(), "Log In button should be visible on login page");
     }
 
     @And("navigating to the accounts overview after logout should redirect to the login page")
@@ -61,7 +58,6 @@ public class LogoutSteps {
         driver.get(overviewUrl);
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@name='username']")));
-        Assert.assertTrue("Accessing protected page after logout should redirect to login form",
-                driver.findElement(By.xpath("//input[@name='username']")).isDisplayed());
+        Assert.assertTrue(driver.findElement(By.xpath("//input[@name='username']")).isDisplayed(), "Accessing protected page after logout should redirect to login form");
     }
 }

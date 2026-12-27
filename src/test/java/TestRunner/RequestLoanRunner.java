@@ -1,16 +1,15 @@
 package TestRunner;
 
-import org.junit.runner.RunWith;
+import io.cucumber.testng.AbstractTestNGCucumberTests;
+import io.cucumber.testng.CucumberOptions;
 
-@RunWith(io.cucumber.junit.Cucumber.class)
-@io.cucumber.junit.CucumberOptions(
+@CucumberOptions(
         features = "featureFile/RequestLoan.feature",
         glue = "StepDefinitions",
         plugin = {"pretty",
                 "html:target/cucumber-reports/request-loan.html",
                 "com.aventstack.extentreports.cucumber.adapter.ExtentCucumberAdapter:"},
-        publish = true,
         monochrome = true
 )
-public class RequestLoanRunner {
+public class RequestLoanRunner extends AbstractTestNGCucumberTests {
 }

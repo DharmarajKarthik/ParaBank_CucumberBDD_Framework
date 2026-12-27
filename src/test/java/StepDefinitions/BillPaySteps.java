@@ -5,12 +5,13 @@ import PageObjects.BillPayPage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.junit.Assert;
+import org.testng.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import utilitity.UiHelper;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -69,35 +70,36 @@ public class BillPaySteps {
     @Then("the bill payment message {string} should be displayed")
     public void the_bill_payment_message_should_be_displayed(String expectedMessage) {
         if ("Bill Payment Complete!".equals(expectedMessage)) {
-            Assert.assertTrue("Bill Payment Complete! message not displayed",
-                    billPayPage.isBillPaymentCompleteDisplayed());
+            Assert.assertTrue(billPayPage.isBillPaymentCompleteDisplayed(), "Bill Payment Complete! message not displayed");
         }
     }
 
     @And("the bill payment success details should be displayed")
     public void the_bill_payment_success_details_should_be_displayed() {
         String successText = billPayPage.getSuccessMessageText();
-        Assert.assertTrue("Bill payment success message not as expected",
-                successText.contains("was successful"));
+        Assert.assertTrue(successText.contains("was successful"), "Bill payment success message not as expected");
     }
 
     @And("the See Account Activity link should be visible after bill payment")
     public void the_see_account_activity_link_should_be_visible_after_bill_payment() {
-        Assert.assertTrue("See Account Activity link not visible after bill payment",
-                billPayPage.isSeeAccountActivityLinkDisplayed());
+        Assert.assertTrue(billPayPage.isSeeAccountActivityLinkDisplayed(), "See Account Activity link not visible after bill payment");
     }
 
     @Then("the validation error should be shown for missing payee information")
     public void the_validation_error_should_be_shown_for_missing_payee_information() {
-        List<WebElement> errors = driver.findElements(
-                By.xpath("//span[contains(@class,'error') and string-length(normalize-space(.)) > 0]"));
-        Assert.assertFalse("Expected validation error for missing payee name, but none found", errors.isEmpty());
+        List<WebElement> errors = UiHelper.waitForVisibleErrors(driver, 10);
+        Assert.assertTrue(errors.stream().anyMatch(e -> e.getText().toLowerCase().contains("payee name is required")),
+                "Expected a visible 'Payee name is required' validation error, but found: " + texts(errors));
     }
 
     @Then("the validation error should be shown for account number mismatch")
     public void the_validation_error_should_be_shown_for_account_number_mismatch() {
-        List<WebElement> errors = driver.findElements(
-                By.xpath("//span[contains(@class,'error') and string-length(normalize-space(.)) > 0]"));
-        Assert.assertFalse("Expected validation error for account number mismatch, but none found", errors.isEmpty());
+        List<WebElement> errors = UiHelper.waitForVisibleErrors(driver, 10);
+        Assert.assertTrue(errors.stream().anyMatch(e -> e.getText().toLowerCase().contains("match")),
+                "Expected a visible account-number mismatch validation error, but found: " + texts(errors));
+    }
+
+    private static List<String> texts(List<WebElement> elements) {
+        return elements.stream().map(e -> e.getText().trim()).toList();
     }
 }

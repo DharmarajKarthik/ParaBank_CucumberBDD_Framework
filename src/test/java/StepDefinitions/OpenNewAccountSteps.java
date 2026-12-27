@@ -5,7 +5,7 @@ import PageObjects.OpenNewAccountPage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.junit.Assert;
+import org.testng.Assert;
 import org.openqa.selenium.WebDriver;
 
 import java.io.IOException;
@@ -43,21 +43,19 @@ public class OpenNewAccountSteps {
     @Then("the account opened message {string} should be displayed")
     public void the_account_opened_message_should_be_displayed(String expectedMessage) {
         if ("Account Opened!".equals(expectedMessage)) {
-            Assert.assertTrue("Account Opened! message not displayed",
-                    openNewAccountPage.isAccountOpenedMessageDisplayed());
+            Assert.assertTrue(openNewAccountPage.isAccountOpenedMessageDisplayed(), "Account Opened! message not displayed");
         }
     }
 
     @And("the congratulations message should be displayed")
     public void the_congratulations_message_should_be_displayed() {
-        Assert.assertTrue("Congratulations message not displayed",
-                openNewAccountPage.isCongratsMessageDisplayed());
+        Assert.assertTrue(openNewAccountPage.isCongratsMessageDisplayed(), "Congratulations message not displayed");
     }
 
     @And("a new account number should be generated")
     public void a_new_account_number_should_be_generated() {
         String newAccountId = openNewAccountPage.getNewAccountId();
-        Assert.assertNotNull("New account ID is null", newAccountId);
-        Assert.assertFalse("New account ID is empty", newAccountId.trim().isEmpty());
+        Assert.assertNotNull(newAccountId, "New account ID is null");
+        Assert.assertFalse(newAccountId.trim().isEmpty(), "New account ID is empty");
     }
 }
