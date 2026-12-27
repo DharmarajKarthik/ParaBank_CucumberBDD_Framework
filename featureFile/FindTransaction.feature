@@ -8,6 +8,7 @@ Feature: Find Transaction
 
   @regression @sanity @NewTC5
   Scenario: Validate find transactions by amount
+    Given a transaction of amount "20" exists on one of the accounts
     When the user navigates to Find Transactions
     And selects an account to search transactions
     And searches for transactions by amount "20"

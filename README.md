@@ -14,7 +14,7 @@ This framework demonstrates modern test automation best practices with:
 - **Extent Reports** for comprehensive, visual test execution reports
 - **Apache POI** for data-driven testing with Excel files
 - **Log4j2** for detailed test logging
-- **JUnit 4** for test execution and reporting
+- **TestNG** for test execution, suite orchestration and reporting
 
 ### ✨ Key Features
 
@@ -36,13 +36,12 @@ This framework demonstrates modern test automation best practices with:
 |-----------|---------|---------|
 | **Java** | 17 | Programming language |
 | **Cucumber** | 7.34.3 | BDD framework |
-| **Selenium WebDriver** | 4.43.0 | Browser automation |
-| **JUnit** | 4.13.2 | Test runner |
-| **Extent Reports** | 5.0.9 | HTML/PDF reporting |
-| **Log4j2** | 2.20.0 | Logging framework |
-| **Apache POI** | 5.2.3 | Excel data handling |
-| **WebDriverManager** | 5.3.2 | Driver management |
-| **Maven** | 3.8+ | Build & dependency management |
+| **Selenium WebDriver** | 4.55.0 | Browser automation (Selenium Manager resolves the browser driver) |
+| **TestNG** | 7.13.0 | Test runner (via `cucumber-testng`) |
+| **Extent Reports** | 5.1.2 | HTML/PDF reporting |
+| **Log4j2** | 2.26.1 | Logging framework |
+| **Apache POI** | 5.5.1 | Excel data handling |
+| **Maven** | 3.9+ (wrapper included) | Build & dependency management |
 
 ---
 
@@ -62,8 +61,7 @@ ParaBank_CucumberBDD_Framework/
 │   │   ├── Hooks.java              # Before/After step hooks
 │   │   └── StepDefs.java           # Step definitions
 │   ├── TestRunner/
-│   │   └── TestRun.java
-│   │   └── MasterRunner.java       # JUnit test runner with Cucumber options
+│   │   └── *Runner.java            # One TestNG runner per feature (extends AbstractTestNGCucumberTests)
 │   └── utilities/                  # Utility classes (future expansion)
 ├── src/test/resources/
 │   ├── config.properties           # Test configuration (URL, credentials, etc.)
@@ -73,6 +71,7 @@ ParaBank_CucumberBDD_Framework/
 ├── testData/                       # Test data files (Excel, JSON, etc.)
 ├── testOutput/                     # Test execution output files
 ├── logs/                           # Execution event log files
+├── testng.xml                      # TestNG master suite (runs every runner in order)
 ├── pom.xml                         # Maven configuration & dependencies
 └── README.md                       # This file
 ```
@@ -96,9 +95,10 @@ ParaBank_CucumberBDD_Framework/
    cd ParaBank_CucumberBDD_Framework
    ```
 
-2. **Install dependencies**
+2. **Install dependencies** (the Maven wrapper is included, so Maven does not have to be installed)
    ```bash
-   mvn clean install
+   ./mvnw clean install -DskipTests      # Linux / macOS
+   mvnw.cmd clean install -DskipTests    # Windows
    ```
 
 3. **Configure test settings** (optional)
@@ -112,24 +112,37 @@ ParaBank_CucumberBDD_Framework/
 
 ## ▶️ Running Tests
 
+Tests run through TestNG. `testng.xml` is the master suite and runs all feature runners in order.
+Use `mvnw.cmd` instead of `./mvnw` on Windows.
+
 ### Run All Tests
 ```bash
-mvn clean test
+./mvnw clean test
+```
+
+### Run Headless (CI / servers)
+```bash
+./mvnw clean test -Dheadless=true
+```
+Any value in `config.properties` (`browser`, `execution_env`, `headless`, `grid.url`, `os`) can be overridden with `-D`, e.g. `-Dbrowser=firefox`.
+
+### Run a Different TestNG Suite File
+```bash
+./mvnw test -Dsuite.file=my-suite.xml
 ```
 
 ### Run Specific Feature File
 ```bash
-mvn test -Dcucumber.features=featureFile/Registration.feature
+./mvnw test -Dcucumber.features=featureFile/Registration.feature
 ```
 
 ### Run Tests with Specific Tags
 ```bash
-mvn test -Dcucumber.filter.tags="@regression"
+./mvnw test -Dcucumber.filter.tags="@sanity"
 ```
 
 ### Run Tests from IDE
-- **IntelliJ IDEA**: Right-click `TestRun.java` → Run
-- **Eclipse**: Right-click test runner class → Run As → JUnit Test
+- **IntelliJ IDEA / Eclipse**: Right-click `testng.xml` → Run (or right-click a single `*Runner` class → Run as TestNG test)
 
 ---
 
@@ -212,14 +225,15 @@ firstname=Dharma                                  # Test data
 ...=
 ```
 
-### Cucumber Options (TestRun.java)
+### Cucumber Options (e.g. LoginRunner.java)
 ```java
 @CucumberOptions(
-    features = "featureFile",                    # Feature file location
-    glue = "StepDefinitions",                    # Step definition packages
-    plugin = {"pretty", "html:target/..."},      # Report formats
-    monochrome = true                            # Readable console output
+    features = "featureFile/Login.feature",      // Feature file location
+    glue = "StepDefinitions",                    // Step definition packages
+    plugin = {"pretty", "html:target/..."},      // Report formats
+    monochrome = true                            // Readable console output
 )
+public class LoginRunner extends AbstractTestNGCucumberTests { }
 ```
 
 ---
@@ -241,9 +255,9 @@ firstname=Dharma                                  # Test data
 
 ### WebDriver Not Found
 ```bash
-# Ensure WebDriverManager is configured and updates drivers automatically
-# Or manually download & add to PATH:
-# https://chromedriver.chromium.org/
+# Selenium Manager (bundled with Selenium 4.6+) downloads the matching browser driver automatically.
+# It needs internet access and an installed browser. Behind a proxy, configure the JVM proxy settings
+# or download the driver manually and add it to PATH: https://chromedriver.chromium.org/
 ```
 
 ### Tests Cannot Find Elements

@@ -6,6 +6,7 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import utilitity.AccountHelper;
 
 import java.time.Duration;
 
@@ -54,10 +55,11 @@ public class BillPayPage extends DriverBasePage {
     @FindBy(xpath = "//h1[contains(normalize-space(.),'Bill Payment Complete')] | //h1[contains(.,'Bill Payment Complete')]")
     WebElement billPaymentCompleteHeader;
 
-    @FindBy(xpath = "//*[contains(.,'was successful') and not(self::script)]")
+    @FindBy(xpath = "//div[@id='billpayResult']//p[contains(.,'was successful')]")
     WebElement successMessage;
 
-    @FindBy(xpath = "//a[contains(text(),'See Account Activity')]")
+    // In the current ParaBank UI "See Account Activity" is rendered as plain text, not as a link
+    @FindBy(xpath = "//div[@id='billpayResult']//p[contains(.,'See Account Activity')]")
     WebElement seeAccountActivityLink;
 
     // Negative: validation error elements
@@ -100,7 +102,7 @@ public class BillPayPage extends DriverBasePage {
     public void selectFromAccount() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         wait.until(ExpectedConditions.visibilityOf(fromAccountDropdown));
-        new Select(fromAccountDropdown).selectByIndex(0);
+        AccountHelper.selectAccountWithMostFunds(driver, fromAccountDropdown);
     }
 
     public void clickSendPayment() {

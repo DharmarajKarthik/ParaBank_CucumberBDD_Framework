@@ -4,7 +4,7 @@ import PageObjects.LoginPage;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.junit.Assert;
+import org.testng.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -38,7 +38,6 @@ public class Login {
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
 
         driver.get(p.getProperty("appURL"));
-        driver.manage().window().maximize();
 
     }
 
@@ -46,7 +45,7 @@ public class Login {
     public void the_user_logs_in_using_the_username_and_password_from_excel_row(Integer Row_index) throws IOException {
         // reads data from thr DataReader class
         try {
-            datamap = DataReader.readData(System.getProperty("user.dir") + "\\testdata\\Parabank_Testdata.xlsx", "LoginCreds");
+            datamap = DataReader.readData(java.nio.file.Paths.get(System.getProperty("user.dir"), "testdata", "Parabank_Testdata.xlsx").toString(), "LoginCreds");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -76,10 +75,7 @@ public class Login {
             matches = true;
         }
 
-        Assert.assertTrue(
-                actual + "Wlecome message is displayed",
-                matches
-        );
+        Assert.assertTrue(matches, "Unexpected welcome message: " + actual);
 
     }
 

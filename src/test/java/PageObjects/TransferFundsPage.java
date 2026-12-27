@@ -6,6 +6,7 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import utilitity.AccountHelper;
 
 import java.time.Duration;
 
@@ -36,7 +37,8 @@ public class TransferFundsPage extends DriverBasePage {
     @FindBy(xpath = "//p[contains(.,'has been transferred from account')]")
     WebElement transferDetailsMessage;
 
-    @FindBy(xpath = "//a[contains(text(),'See Account Activity')]")
+    // In the current ParaBank UI "See Account Activity" is rendered as plain text, not as a link
+    @FindBy(xpath = "//div[@id='showResult']//p[contains(.,'See Account Activity')]")
     WebElement seeAccountActivityLink;
 
     // Negative: error for empty amount
@@ -56,10 +58,14 @@ public class TransferFundsPage extends DriverBasePage {
         amountField.sendKeys(amount);
     }
 
+    public String getSelectedFromAccountId() {
+        return new Select(fromAccountDropdown).getFirstSelectedOption().getAttribute("value");
+    }
+
     public void selectFromAccount() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         wait.until(ExpectedConditions.visibilityOf(fromAccountDropdown));
-        new Select(fromAccountDropdown).selectByIndex(0);
+        AccountHelper.selectAccountWithMostFunds(driver, fromAccountDropdown);
     }
 
     public void selectToAccount() {

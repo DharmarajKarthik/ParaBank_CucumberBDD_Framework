@@ -38,23 +38,23 @@ public class FindTransactionPage extends DriverBasePage {
     @FindBy(id = "amount")
     WebElement amountField;
 
-    @FindBy(xpath = "//*[@ng-click='findById()']")
+    @FindBy(id = "findById")
     WebElement findByIdButton;
 
-    @FindBy(xpath = "//*[@ng-click='findByDate()']")
+    @FindBy(id = "findByDate")
     WebElement findByDateButton;
 
-    @FindBy(xpath = "//*[@ng-click='findByDateRange()']")
+    @FindBy(id = "findByDateRange")
     WebElement findByDateRangeButton;
 
-    @FindBy(xpath = "//*[@ng-click='findByAmount()']")
+    @FindBy(id = "findByAmount")
     WebElement findByAmountButton;
 
-    @FindBy(xpath = "//table[@id='transactionTable'] | //table[contains(@class,'table')]")
+    @FindBy(id = "transactionTable")
     WebElement transactionTable;
 
-    @FindBy(xpath = "//span[@ng-show='noTransactions']")
-    WebElement noTransactionsMessage;
+    @FindBy(id = "errorContainer")
+    WebElement errorContainer;
 
     public void clickFindTransactionLink() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -63,9 +63,20 @@ public class FindTransactionPage extends DriverBasePage {
     }
 
     public void selectAccount() {
+        waitForAccountsLoaded();
+        new Select(accountDropdown).selectByIndex(0);
+    }
+
+    public void selectAccountById(String accountId) {
+        waitForAccountsLoaded();
+        new Select(accountDropdown).selectByValue(accountId);
+    }
+
+    // The account list is filled in by an AJAX call after the page loads
+    private void waitForAccountsLoaded() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
         wait.until(ExpectedConditions.visibilityOf(accountDropdown));
-        new Select(accountDropdown).selectByIndex(0);
+        wait.until(d -> !new Select(accountDropdown).getOptions().isEmpty());
     }
 
     public void enterTransactionId(String txnId) {
@@ -123,12 +134,11 @@ public class FindTransactionPage extends DriverBasePage {
     }
 
     public List<WebElement> getTransactionRows() {
-        return driver.findElements(By.xpath("//table[@id='transactionTable']//tbody//tr | //table[contains(@ng-show,'transactionList')]//tbody//tr"));
+        return driver.findElements(By.xpath("//tbody[@id='transactionBody']/tr"));
     }
 
-    public boolean isNoTransactionMessageDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        wait.until(ExpectedConditions.visibilityOf(noTransactionsMessage));
-        return noTransactionsMessage.isDisplayed();
+    // ParaBank shows an empty result table (not a message) when nothing matches, or an error panel on failure
+    public boolean isErrorDisplayed() {
+        return errorContainer.isDisplayed();
     }
 }

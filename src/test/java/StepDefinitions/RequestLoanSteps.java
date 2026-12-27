@@ -5,16 +5,13 @@ import PageObjects.RequestLoanPage;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import org.junit.Assert;
+import org.testng.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import utilitity.UiHelper;
 
 import java.io.IOException;
-import java.time.Duration;
-import java.util.List;
 import java.util.Properties;
 
 public class RequestLoanSteps {
@@ -54,43 +51,33 @@ public class RequestLoanSteps {
     @Then("the loan message {string} should be displayed")
     public void the_loan_message_should_be_displayed(String expectedMessage) {
         if ("Loan Request Processed".equals(expectedMessage)) {
-            Assert.assertTrue("Loan Request Processed message not displayed",
-                    requestLoanPage.isLoanRequestProcessedDisplayed());
+            Assert.assertTrue(requestLoanPage.isLoanRequestProcessedDisplayed(), "Loan Request Processed message not displayed");
         }
     }
 
     @And("the loan status should be {string}")
     public void the_loan_status_should_be(String expectedStatus) {
         if ("Approved".equalsIgnoreCase(expectedStatus)) {
-            Assert.assertTrue("Loan was expected to be Approved but it was not",
-                    requestLoanPage.isLoanApproved());
+            Assert.assertTrue(requestLoanPage.isLoanApproved(), "Loan was expected to be Approved but it was not");
         } else if ("Denied".equalsIgnoreCase(expectedStatus)) {
-            Assert.assertTrue("Loan was expected to be Denied but it was not",
-                    requestLoanPage.isLoanDenied());
+            Assert.assertTrue(requestLoanPage.isLoanDenied(), "Loan was expected to be Denied but it was not");
         }
     }
 
     @And("a new loan account number should be generated")
     public void a_new_loan_account_number_should_be_generated() {
         String loanAccountId = requestLoanPage.getNewLoanAccountId();
-        Assert.assertNotNull("New loan account ID is null", loanAccountId);
-        Assert.assertFalse("New loan account ID is empty", loanAccountId.trim().isEmpty());
+        Assert.assertNotNull(loanAccountId, "New loan account ID is null");
+        Assert.assertFalse(loanAccountId.trim().isEmpty(), "New loan account ID is empty");
     }
 
     @Then("a validation error should be displayed for invalid loan amount")
     public void a_validation_error_should_be_displayed_for_invalid_loan_amount() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        boolean errorPresent;
-        try {
-            wait.until(ExpectedConditions.presenceOfElementLocated(
-                    By.xpath("//p[@class='error'] | //span[contains(@class,'error')]")));
-            errorPresent = true;
-        } catch (Exception ignored) {
-            // If no dedicated error shown, check the Loan Request Processed header is NOT present
-            List<WebElement> processedHeader = driver.findElements(
-                    By.xpath("//h1[normalize-space()='Loan Request Processed']"));
-            errorPresent = processedHeader.isEmpty();
-        }
-        Assert.assertTrue("Expected a validation error for invalid loan amount", errorPresent);
+        // The error must actually be visible (hidden placeholders exist in the DOM all the time)
+        Assert.assertFalse(UiHelper.waitForVisibleErrors(driver, 10).isEmpty(),
+                "Expected a visible validation error for invalid loan amount");
+        Assert.assertTrue(driver.findElements(By.xpath("//h1[normalize-space()='Loan Request Processed']")).stream()
+                        .noneMatch(WebElement::isDisplayed),
+                "Loan Request Processed must not be shown for an invalid loan amount");
     }
 }

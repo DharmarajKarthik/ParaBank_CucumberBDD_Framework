@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Master suite: runs every feature runner in logical order (replaces the old JUnit MasterRunner). -->
+<suite name="ParaBank Cucumber BDD Suite" verbose="1">
+    <test name="ParaBank End-to-End" preserve-order="true">
+        <classes>
+            <class name="TestRunner.RegisterRunner"/>
+            <class name="TestRunner.LoginRunner"/>
+            <class name="TestRunner.AccountsOverviewRunner"/>
+            <class name="TestRunner.OpenNewAccountRunner"/>
+            <class name="TestRunner.TransferFundsRunner"/>
+            <class name="TestRunner.BillPayRunner"/>
+            <class name="TestRunner.FindTransactionRunner"/>
+            <class name="TestRunner.ContactInfoRunner"/>
+            <class name="TestRunner.RequestLoanRunner"/>
+            <class name="TestRunner.LogoutRunner"/>
+        </classes>
+    </test>
+</suite>
